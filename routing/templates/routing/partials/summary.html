@@ -1,0 +1,29 @@
+{% load humanize %}
+{% if plan.progress %}
+<section class="range-summary" aria-label="Fuel limit">
+  <strong>Destination out of range</strong>
+  <div class="range-values">
+    <div><b>{{ plan.progress.reachable_miles|floatformat:1|intcomma }} mi</b>Reachable</div>
+    <div class="unreachable"><b>{{ plan.progress.remaining_miles|floatformat:1|intcomma }} mi</b>Remaining</div>
+  </div>
+  <p>Full route · {{ plan.route.distance_miles|floatformat:1|intcomma }} mi<br>Starting fuel · {{ plan.vehicle.starting_fuel_gallons|floatformat:2 }} gal · {{ plan.summary.number_of_stops }} planned fuel stop{{ plan.summary.number_of_stops|pluralize }}</p>
+  {% if plan.fuel_stops %}<p>To the limit including detours · {{ plan.route.estimated_trip_miles|floatformat:1|intcomma }} mi · ${{ plan.summary.total_fuel_cost_usd|floatformat:2 }} in purchases</p>{% endif %}
+</section>
+{% else %}
+<section class="hero" aria-label="Fuel purchases">
+  <div class="label">Fuel purchases</div>
+  <div class="cost">${{ plan.summary.total_fuel_cost_usd|floatformat:2|intcomma }}</div>
+  {% if plan.fuel_stops %}
+    <div class="sub">{{ plan.summary.total_gallons_purchased|floatformat:2 }} gal bought at an average ${{ plan.summary.average_price_per_gallon|floatformat:3 }}/gal</div>
+    <div class="sub">Est. cost including starting fuel · ${{ plan.summary.estimated_trip_fuel_cost_usd|floatformat:2|intcomma }}</div>
+  {% else %}
+    <div class="sub">Your starting fuel covers this trip.</div>
+  {% endif %}
+  <div class="sub">{{ plan.summary.fuel_used_gallons|floatformat:2 }} gal used · {{ plan.summary.fuel_left_at_finish_gallons|floatformat:2 }} gal left</div>
+</section>
+<div class="stats">
+  <div class="stat"><b>{{ plan.route.estimated_trip_miles|floatformat:0|intcomma }} mi</b><span>Est. distance</span></div>
+  <div class="stat"><b>{{ view.duration }}</b><span>Drive time</span></div>
+  <div class="stat"><b>{{ plan.summary.number_of_stops }}</b><span>Fuel stop{{ plan.summary.number_of_stops|pluralize }}</span></div>
+</div>
+{% endif %}

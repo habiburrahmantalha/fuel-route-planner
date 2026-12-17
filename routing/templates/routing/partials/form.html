@@ -1,0 +1,67 @@
+{% load humanize %}
+<form method="get" id="plan-form" data-places="{% url 'place-suggest' %}" novalidate>
+  {% if query.stop_merge_miles %}<input type="hidden" name="stop_merge_miles" value="{{ query.stop_merge_miles }}">{% endif %}
+  {% if query.corridor_miles %}<input type="hidden" name="corridor_miles" value="{{ query.corridor_miles }}">{% endif %}
+  <div class="route-fields">
+    <div class="field">
+      <label for="start">Start</label>
+      <div class="combo">
+        <span class="pin start" aria-hidden="true"></span>
+        <input id="start" name="start" value="{{ query.start|default:'' }}" required
+               placeholder="US city or address" autocomplete="off" spellcheck="false"
+               role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="start-list"
+               {% if error.fields.start %}aria-invalid="true" aria-describedby="start-error"{% endif %}>
+        <button type="button" class="chevron" tabindex="-1" aria-label="Show start options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="listbox" id="start-list" role="listbox" aria-label="Start suggestions" hidden></ul>
+      </div>
+      {% if error.fields.start %}<p class="field-error" id="start-error">{{ error.fields.start.0 }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="finish">Finish</label>
+      <div class="combo">
+        <span class="pin finish" aria-hidden="true"></span>
+        <input id="finish" name="finish" value="{{ query.finish|default:'' }}" required
+               placeholder="US city or address" autocomplete="off" spellcheck="false"
+               role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="finish-list"
+               {% if error.fields.finish %}aria-invalid="true" aria-describedby="finish-error"{% endif %}>
+        <button type="button" class="chevron" tabindex="-1" aria-label="Show finish options"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="listbox" id="finish-list" role="listbox" aria-label="Finish suggestions" hidden></ul>
+      </div>
+      {% if error.fields.finish %}<p class="field-error" id="finish-error">{{ error.fields.finish.0 }}</p>{% endif %}
+    </div>
+    <button type="button" class="swap" id="swap" aria-label="Swap start and finish" title="Swap start and finish">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>
+    </button>
+  </div>
+
+  <div class="vehicle-row">
+    <div class="field">
+      <label for="range_miles">Vehicle range</label>
+      <div class="unit-input">
+        <input type="number" id="range_miles" name="range_miles" inputmode="numeric" min="100" max="2000" step="any"
+               value="{{ range_miles|floatformat:"-4" }}" data-default="{{ default_range|floatformat:"0" }}" data-mpg="{{ mpg }}"
+               aria-describedby="range-hint{% if error.fields.range_miles %} range-error{% endif %}"
+               {% if error.fields.range_miles %}aria-invalid="true"{% endif %}>
+        <span class="unit" aria-hidden="true">mi</span>
+      </div>
+      <p class="hint" id="range-hint">Full tank, at {{ mpg|floatformat:"0" }} mpg</p>
+      {% if error.fields.range_miles %}<p class="field-error" id="range-error">{{ error.fields.range_miles.0 }}</p>{% endif %}
+    </div>
+    <fieldset>
+      <legend>Fuel in tank at start</legend>
+      <div class="segmented">
+        {% for opt in tank_options %}
+          <input type="radio" id="tank-{{ forloop.counter }}" name="start_fuel_gallons" value="{{ opt.value }}" data-fraction="{{ opt.fraction }}" data-hint="{{ opt.hint }}" {% if opt.checked %}checked{% endif %}>
+          <label for="tank-{{ forloop.counter }}">{{ opt.label }}</label>
+        {% endfor %}
+      </div>
+      <p class="hint" id="tank-hint" aria-live="polite">{% for opt in tank_options %}{% if opt.checked %}{{ opt.hint }}{% endif %}{% endfor %}</p>
+      {% if error.fields.start_fuel_gallons %}<p class="field-error">{{ error.fields.start_fuel_gallons.0 }}</p>{% endif %}
+    </fieldset>
+  </div>
+
+  <p id="validation" role="alert" class="field-error" hidden></p>
+  <button type="submit" class="btn-primary" id="submit">
+    <span class="spinner" aria-hidden="true"></span><span class="label">Find fuel stops</span>
+  </button>
+</form>

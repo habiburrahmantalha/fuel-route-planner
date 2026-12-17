@@ -1,0 +1,54 @@
+{% load humanize %}
+<h2 class="section-title">Fuel plan</h2>
+<p class="hint">{% if plan.progress %}The fuel limit shows the farthest point reachable using the available station data. Access distances are estimates.{% else %}Mileage includes estimated detours to town centers. Drive time covers the main route only.{% endif %}</p>
+<ol class="timeline">
+  <li class="tl-item endpoint">
+    <span class="node start" aria-hidden="true">S</span>
+    <div class="kind">Start · {{ plan.vehicle.starting_fuel_gallons|floatformat:2 }} gal in tank</div>
+    <div class="place">{{ plan.start.label }}</div>
+  </li>
+  {% for s in view.stops %}
+    <li class="leg">{{ s.leg_miles|floatformat:1|intcomma }} mi</li>
+    <li class="tl-item">
+      <span class="node stop" aria-hidden="true">{{ s.stop_number }}</span>
+      <button type="button" class="stop-card" data-stop="{{ forloop.counter0 }}" aria-label="Stop {{ s.stop_number }}: {{ s.name }}, {{ s.city }}, {{ s.state }}. {{ s.leg_miles|floatformat:1 }} miles. Buy {{ s.gallons_purchased|floatformat:2 }} gallons for ${{ s.cost|floatformat:2 }}. {{ s.reason }}. Show on map.">
+        <span class="top">
+          <span class="name">{{ s.name }}{% if s.is_cheapest %}<span class="badge">Cheapest</span>{% endif %}</span>
+          <span class="cost">${{ s.cost|floatformat:2|intcomma }}</span>
+        </span>
+        <span class="where">{{ s.city }}, {{ s.state }} · {{ s.address }} · mile {{ s.mile_marker|floatformat:1|intcomma }} · ~{{ s.distance_from_route_miles|floatformat:1 }} mi off route</span>
+        <span class="math"><span>{{ s.gallons_purchased|floatformat:2 }} gal × ${{ s.price_per_gallon|floatformat:3 }}</span></span>
+        <span class="tank" aria-hidden="true">
+          <span class="tank-bar"><span class="had" style="width: {{ s.arrival_pct }}%"></span><span class="bought" style="width: {{ s.bought_pct }}%"></span></span>
+          <span class="tank-meta"><span>Tank {{ s.fuel_on_arrival_gallons|floatformat:2 }} → {{ s.fuel_after|floatformat:2 }} gal</span><span>of {{ plan.vehicle.tank_capacity_gallons|floatformat:0 }}</span></span>
+        </span>
+        <span class="reason">{{ s.reason }}</span>
+      </button>
+    </li>
+  {% endfor %}
+  <li class="leg">{{ view.final_leg_miles|floatformat:1|intcomma }} mi</li>
+  {% if plan.progress %}
+  <li class="tl-item endpoint unreachable">
+    <span class="node limit" aria-hidden="true">!</span>
+    <div class="place">Fuel limit · Mile {{ plan.progress.reachable_miles|floatformat:1|intcomma }}</div>
+    <div class="reason">No further station in the supplied data can be reached.</div>
+  </li>
+  <li class="leg unreachable">{{ plan.progress.remaining_miles|floatformat:1|intcomma }} mi remaining</li>
+  <li class="tl-item endpoint">
+    <span class="node finish" aria-hidden="true">F</span>
+    <div class="kind">Destination out of range</div>
+    <div class="place">{{ plan.finish.label }}</div>
+  </li>
+  {% else %}
+  <li class="tl-item endpoint">
+    <span class="node finish" aria-hidden="true">F</span>
+    <div class="kind">Finish · {{ plan.summary.fuel_left_at_finish_gallons|floatformat:1 }} gal left</div>
+    <div class="place">{{ plan.finish.label }}</div>
+    <div class="reason">{% if plan.summary.fuel_left_at_finish_gallons >= 0.05 %}{% if plan.fuel_stops %}Left over from the starting fuel{% else %}The starting fuel covers the whole trip, so no stops are needed{% endif %}{% else %}No fuel reserve included{% endif %}</div>
+  </li>
+  {% endif %}
+</ol>
+<p class="footnote">
+  <span>Approximate station locations · Prices from the supplied CSV</span>
+  <a href="{{ api_url }}" target="_blank" rel="noopener">View JSON response ↗</a>
+</p>

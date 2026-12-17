@@ -1,0 +1,280 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "description": "Django API: cheapest fuel stops between two US locations (500-mile range, 10 mpg).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health/"
+      }
+    },
+    {
+      "name": "API docs (Swagger UI, open in a browser)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/docs/"
+      }
+    },
+    {
+      "name": "OpenAPI schema (JSON)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/schema/?format=json"
+      }
+    },
+    {
+      "name": "Place suggestions (type-ahead)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/places/?q=chi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "places",
+            ""
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "chi"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "New York → Los Angeles (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/fuel-route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "fuel-route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Chicago → Denver (POST, JSON body)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Denver, CO\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/fuel-route/"
+      }
+    },
+    {
+      "name": "Seattle → Miami, starting with a full tank, no geometry",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Seattle, WA\",\n  \"finish\": \"Miami, FL\",\n  \"start_fuel_gallons\": 50,\n  \"include_geometry\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/fuel-route/"
+      }
+    },
+    {
+      "name": "Custom vehicle range (300 mi, 30-gallon tank)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/fuel-route/?start=Chicago, IL&finish=Denver, CO&range_miles=300&include_geometry=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "fuel-route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            },
+            {
+              "key": "range_miles",
+              "value": "300"
+            },
+            {
+              "key": "include_geometry",
+              "value": "false"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Strict cost optimum (no stop merging)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\",\n  \"stop_merge_miles\": 0,\n  \"include_geometry\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/fuel-route/"
+      }
+    },
+    {
+      "name": "Street address + coordinates input",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"1600 Pennsylvania Ave NW, Washington, DC\",\n  \"finish\": \"29.7604,-95.3698\",\n  \"include_geometry\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/fuel-route/"
+      }
+    },
+    {
+      "name": "San Francisco → Portland (422 with partial route map)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/fuel-route/?start=San%20Francisco%2C%20CA&finish=Portland%2C%20OR&start_fuel_gallons=50"
+      }
+    },
+    {
+      "name": "Error: location outside the USA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/fuel-route/?start=Toronto, ON&finish=Denver, CO",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "fuel-route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Toronto, ON"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error: missing finish",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/fuel-route/?start=Chicago, IL",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "fuel-route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Map page (open in a browser)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/map/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "map",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

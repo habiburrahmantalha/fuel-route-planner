@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+.DS_Store
+.claude/
+.openidea/
+staticfiles/
+
+/docs/LOOM_SCRIPT.md
